@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Busca uma URL do lidraughts e devolve o JSON (direto ou embutido na página). -->
+<component name="HttpTask" extends="Task">
+    <interface>
+        <!-- { url, json (pede o JSON do app), marker (texto antes do JSON embutido no HTML), tag } -->
+        <field id="request" type="assocarray" />
+        <!-- { ok, data, tag } -->
+        <field id="response" type="assocarray" />
+    </interface>
+    <script type="text/brightscript" uri="HttpTask.brs" />
+</component>

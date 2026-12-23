@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Liga a TV (se estiver em espera) e abre o Lidraughts TV pelo controle via rede (ECP).
+# Se o app tiver sumido da TV (ex.: depois de "Mover app"), reinstala antes de abrir.
+# Uso: abrir-lidraughts [ip]   — senha do modo desenvolvedor em ROKU_PASS ou ~/.config/roku/senha
+set -euo pipefail
+ROKU_IP="${1:-192.168.100.6}"
+ECP="http://$ROKU_IP:8060"
+DIR="$(dirname "$(readlink -f "$0")")"
+
+if ! curl -s -m 3 -o /dev/null "$ECP/query/device-info"; then
+  echo "TV $ROKU_IP não respondeu (desligada da tomada ou fora da rede?)" >&2
+  exit 1
+fi
+
+curl -s -m 3 -d '' "$ECP/keypress/PowerOn" >/dev/null || true
+
+if ! curl -s -m 5 "$ECP/query/apps" | grep -q 'id="dev"'; then
+  echo "Lidraughts TV não está instalado — reinstalando…"
+  if [ -z "${ROKU_PASS:-}" ] && [ -r "$HOME/.config/roku/senha" ]; then
+    ROKU_PASS="$(tr -d '[:space:]' < "$HOME/.config/roku/senha")"
+  fi
+  ROKU_PASS="${ROKU_PASS:?Defina ROKU_PASS ou crie ~/.config/roku/senha}" "$DIR/deploy.sh" "$ROKU_IP"
+  sleep 2
+fi
+
+curl -s -m 5 -d '' "$ECP/launch/dev" >/dev/null
+echo "Lidraughts TV aberto na TV $ROKU_IP"

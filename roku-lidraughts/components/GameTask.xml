@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Acompanha uma partida específica (JSON de lidraughts.org/<id>/<cor>). -->
+<component name="GameTask" extends="Task">
+    <interface>
+        <!-- { id, color }; id vazio = pausado -->
+        <field id="gameRef" type="assocarray" />
+        <field id="game" type="assocarray" />
+        <field id="error" type="string" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="GameTask.brs" />
+</component>

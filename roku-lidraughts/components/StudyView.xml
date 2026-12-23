@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estudos (lidraughts.org/study): lista dos mais populares e leitura capítulo a capítulo. -->
+<component name="StudyView" extends="Group">
+    <interface>
+        <!-- true quando a seção está na tela (carrega a lista) -->
+        <field id="active" type="boolean" onChange="onActive" />
+        <!-- true quando o foco está no conteúdo -->
+        <field id="focused" type="boolean" onChange="updateFocus" />
+        <function name="handleKey" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="StudyView.brs" />
+    <children>
+        <!-- Lista de estudos -->
+        <Group id="list">
+            <Group id="rows" translation="[75, 150]" />
+            <Label id="listMessage" translation="[75, 520]" width="1770" horizAlign="center" color="0x9A958CFF">
+                <Font role="font" uri="font:SystemFontFile" size="40" />
+            </Label>
+            <Label id="listHint" translation="[1010, 34]" width="500" horizAlign="right" color="0x6B665EFF">
+                <Font role="font" uri="font:SystemFontFile" size="28" />
+            </Label>
+        </Group>
+
+        <!-- Leitura de um estudo -->
+        <Group id="viewer" visible="false">
+            <Rectangle translation="[52, 142]" width="896" height="896" color="0x3A3631FF" />
+            <MiniBoard id="board" translation="[60, 150]" boardSize="880" />
+            <Group id="shapes" translation="[60, 150]" />
+
+            <Label id="studyName" translation="[1010, 140]" width="840" wrap="true" maxLines="2" color="0xFFFFFFFF">
+                <Font role="font" uri="font:BoldSystemFontFile" size="40" />
+            </Label>
+            <Label id="chapter" translation="[1010, 250]" width="840" wrap="true" maxLines="2" color="0x9A958CFF">
+                <Font role="font" uri="font:SystemFontFile" size="30" />
+            </Label>
+            <Label id="moveInfo" translation="[1010, 340]" width="840" color="0xF0C674FF">
+                <Font role="font" uri="font:BoldSystemFontFile" size="34" />
+            </Label>
+            <Label id="comment" translation="[1010, 400]" width="840" height="540" wrap="true" lineSpacing="4" color="0xE8E4DCFF">
+                <Font role="font" uri="font:SystemFontFile" size="29" />
+            </Label>
+            <Label id="viewerHint" translation="[1010, 960]" width="840" wrap="true" color="0x6B665EFF">
+                <Font role="font" uri="font:SystemFontFile" size="24" />
+            </Label>
+        </Group>
+
+        <SoundEffect id="moveSound" uri="pkg:/sounds/move.wav" />
+        <SoundEffect id="captureSound" uri="pkg:/sounds/capture.wav" />
+    </children>
+</component>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="HomeScene" extends="Scene">
+    <script type="text/brightscript" uri="HomeScene.brs" />
+    <children>
+        <Rectangle id="background" width="1920" height="1080" color="0x0B1E33FF" />
+
+        <!-- Cabeçalho: cidade à esquerda, relógio à direita -->
+        <Label id="city" text="São Paulo" translation="[120, 90]" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="64" />
+        </Label>
+        <Label id="date" translation="[120, 175]" color="0x9FB4CCFF">
+            <Font role="font" uri="font:SystemFontFile" size="36" />
+        </Label>
+        <Label id="clock" translation="[1300, 70]" width="500" horizAlign="right" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="120" />
+        </Label>
+
+        <!-- Agora -->
+        <Label id="temp" text="--°" translation="[110, 270]" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="220" />
+        </Label>
+        <Label id="condition" text="Carregando…" translation="[620, 320]" width="1180" color="0xFFD479FF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="64" />
+        </Label>
+        <Label id="details" translation="[620, 420]" width="1180" wrap="true" lineSpacing="12" color="0x9FB4CCFF">
+            <Font role="font" uri="font:SystemFontFile" size="36" />
+        </Label>
+
+        <Rectangle id="divider" translation="[120, 590]" width="1680" height="2" color="0x2A4563FF" />
+
+        <!-- Próximos dias (preenchido em HomeScene.brs) -->
+        <Group id="forecast" translation="[120, 640]" />
+
+        <Label id="status" translation="[120, 990]" width="1680" color="0x5E7A99FF">
+            <Font role="font" uri="font:SystemFontFile" size="26" />
+        </Label>
+    </children>
+</component>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grade com as partidas ao vivo de um canal, em miniatura. -->
+<component name="GridView" extends="Group">
+    <interface>
+        <field id="channel" type="string" onChange="onChannel" />
+        <!-- false pausa as atualizações enquanto uma partida está em foco -->
+        <field id="active" type="boolean" value="true" onChange="onActive" />
+        <!-- { id, color } da partida escolhida com OK -->
+        <field id="selected" type="assocarray" alwaysNotify="true" />
+        <!-- false quando o foco está na barra de seções -->
+        <field id="focused" type="boolean" value="true" onChange="updateFocus" />
+        <function name="handleKey" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="GridView.brs" />
+    <children>
+        <Label id="hint" translation="[1010, 34]" width="500" horizAlign="right" color="0x6B665EFF">
+            <Font role="font" uri="font:SystemFontFile" size="28" />
+        </Label>
+        <Group id="tabs" translation="[75, 92]" />
+        <Group id="tiles" translation="[75, 168]" />
+        <Label id="message" translation="[75, 520]" width="1770" horizAlign="center" color="0x9A958CFF">
+            <Font role="font" uri="font:SystemFontFile" size="40" />
+        </Label>
+    </children>
+</component>

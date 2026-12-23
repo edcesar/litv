@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tabuleiro de damas desenhado a partir de uma FEN. Usado na grade e na tela de foco. -->
+<component name="MiniBoard" extends="Group">
+    <interface>
+        <field id="boardSize" type="float" value="220" />
+        <!-- { fen, size (8 ou 10), flipped, lastMove, id, animate } -->
+        <field id="position" type="assocarray" onChange="draw" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="MiniBoard.brs" />
+    <children>
+        <Poster id="background" />
+        <Group id="highlights" />
+        <Group id="pieces" />
+    </children>
+</component>

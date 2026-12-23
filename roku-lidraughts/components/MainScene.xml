@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="MainScene" extends="Scene">
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="MainScene.brs" />
+    <children>
+        <Rectangle width="1920" height="1080" color="0x262421FF" />
+
+        <!-- Cabeçalho: título, seções e som -->
+        <Group id="header">
+            <Label text="Lidraughts" translation="[75, 22]" color="0xFFFFFFFF">
+                <Font role="font" uri="font:BoldSystemFontFile" size="48" />
+            </Label>
+            <Group id="sections" translation="[380, 20]" />
+            <Label id="soundInfo" translation="[1545, 34]" width="300" horizAlign="right" color="0x6B665EFF">
+                <Font role="font" uri="font:SystemFontFile" size="28" />
+            </Label>
+        </Group>
+
+        <GridView id="grid" />
+        <PuzzleView id="puzzle" visible="false" />
+        <StudyView id="study" visible="false" />
+        <GameView id="game" visible="false" />
+
+        <!-- Aviso rápido ao ligar/desligar o som -->
+        <Group id="toast" visible="false" translation="[660, 930]">
+            <Rectangle width="600" height="90" color="0x3A3631F0" />
+            <Label id="toastText" width="600" height="90" horizAlign="center" vertAlign="center" color="0xFFFFFFFF">
+                <Font role="font" uri="font:BoldSystemFontFile" size="38" />
+            </Label>
+        </Group>
+    </children>
+</component>
