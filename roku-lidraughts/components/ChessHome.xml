@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Casa do lichess: ao vivo, problemas, streak, temas e estudos de xadrez. -->
+<component name="ChessHome" extends="Group">
+    <interface>
+        <field id="active" type="boolean" onChange="onActive" />
+        <function name="handleKey" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="Home.brs" />
+    <children>
+        <Group id="header">
+            <Label text="Lichess" translation="[75, 22]" color="0xFFFFFFFF">
+                <Font role="font" uri="font:BoldSystemFontFile" size="48" />
+            </Label>
+            <Group id="sections" translation="[330, 20]" />
+            <Label id="soundInfo" translation="[1545, 34]" width="300" horizAlign="right" color="0x6B665EFF">
+                <Font role="font" uri="font:SystemFontFile" size="28" />
+            </Label>
+        </Group>
+        <Group id="views">
+            <LiGridView id="grid" active="false" />
+            <LiPuzzleView id="puzzle" visible="false" mode="training" />
+            <LiPuzzleView id="streak" visible="false" mode="streak" />
+            <LiThemesView id="themes" visible="false" />
+            <LiStudyView id="study" visible="false" />
+        </Group>
+        <LiGameView id="game" visible="false" />
+    </children>
+</component>

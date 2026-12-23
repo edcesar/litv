@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lista as partidas ao vivo de um canal da Lichess TV (/api/tv/<canal>). -->
+<component name="LiGamesTask" extends="Task">
+    <interface>
+        <!-- vazio = pausado -->
+        <field id="channel" type="string" />
+        <!-- { channel, list: [ { id, fen, size, orientation, lastMove, turn, white, black, clockWhite, clockBlack } ] } -->
+        <field id="games" type="assocarray" />
+        <field id="error" type="string" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="lichess.brs" />
+    <script type="text/brightscript" uri="LiGamesTask.brs" />
+</component>

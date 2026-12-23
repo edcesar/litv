@@ -1,4 +1,4 @@
-' Seções (ao vivo, problemas, estudos) e a partida em foco por cima da grade.
+' Tela de escolha entre as casas (lidraughts e lichess) e o som dos lances.
 
 sub init()
     m.settings = CreateObject("roRegistrySection", "config")
@@ -8,101 +8,85 @@ sub init()
     m.toastTimer.observeField("fire", "hideToast")
     m.top.appendChild(m.toastTimer)
 
-    m.grid = m.top.findNode("grid")
-    m.game = m.top.findNode("game")
-    m.grid.observeField("selected", "onSelected")
-    m.grid.channel = "best"
-    m.header = m.top.findNode("header")
-
-    m.sectionList = [
-        { label: "Ao vivo", view: m.grid },
-        { label: "Problemas", view: m.top.findNode("puzzle") },
-        { label: "Estudos", view: m.top.findNode("study") }
+    m.chooser = m.top.findNode("chooser")
+    m.homes = [
+        { key: "draughts", name: "Lidraughts", text: "Damas", image: "pkg:/images/card_draughts.png", node: m.top.findNode("draughts") },
+        { key: "chess", name: "Lichess", text: "Xadrez", image: "pkg:/images/card_chess.png", node: m.top.findNode("chess") }
     ]
-    m.section = 0
-    m.onSections = false
-    buildSections()
-    showSection()
-    m.global.observeField("sound", "updateSoundInfo")
-    updateSoundInfo()
+    buildCards()
+
+    ' Abre na escolha, já apontando para o último site usado
+    m.choice = 0
+    if m.settings.Read("home") = "chess" then m.choice = 1
+    m.current = invalid
+    showChooser()
     m.top.setFocus(true)
 end sub
 
-sub buildSections()
-    container = m.top.findNode("sections")
-    m.sectionNodes = []
-    for i = 0 to m.sectionList.Count() - 1
+sub buildCards()
+    container = m.top.findNode("cards")
+    m.cards = []
+    for i = 0 to m.homes.Count() - 1
+        h = m.homes[i]
         group = container.createChild("Group")
-        group.translation = [i * 210, 0]
+        group.translation = [i * 680, 0]
+        ring = group.createChild("Rectangle")
+        ring.translation = [-8, -8]
+        ring.width = 616
+        ring.height = 536
+        ring.color = "0xF0C674FF"
         bg = group.createChild("Rectangle")
-        bg.width = 200
-        bg.height = 64
-        label = group.createChild("Label")
-        label.width = 200
-        label.height = 60
-        label.horizAlign = "center"
-        label.vertAlign = "center"
-        label.text = m.sectionList[i].label
-        label.font = makeFont("font:BoldSystemFontFile", 32)
-        line = group.createChild("Rectangle")
-        line.width = 200
-        line.height = 4
-        line.translation = [0, 60]
-        line.color = "0xF0C674FF"
-        m.sectionNodes.Push({ bg: bg, label: label, line: line })
+        bg.width = 600
+        bg.height = 520
+        bg.color = "0x302E2AFF"
+        image = group.createChild("Poster")
+        image.uri = h.image
+        image.width = 360
+        image.height = 360
+        image.translation = [120, 30]
+        name = group.createChild("Label")
+        name.translation = [0, 400]
+        name.width = 600
+        name.horizAlign = "center"
+        name.text = h.name
+        name.color = "0xFFFFFFFF"
+        name.font = makeFont("font:BoldSystemFontFile", 48)
+        text = group.createChild("Label")
+        text.translation = [0, 462]
+        text.width = 600
+        text.horizAlign = "center"
+        text.text = h.text
+        text.color = "0x9A958CFF"
+        text.font = makeFont("font:SystemFontFile", 30)
+        m.cards.Push(ring)
+    end for
+    updateCards()
+end sub
+
+sub updateCards()
+    for i = 0 to m.cards.Count() - 1
+        m.cards[i].visible = i = m.choice
     end for
 end sub
 
-' Mostra só a seção escolhida (as outras param de atualizar)
-sub showSection()
-    for i = 0 to m.sectionList.Count() - 1
-        view = m.sectionList[i].view
-        current = i = m.section
-        view.visible = current
-        view.active = current
-    end for
-    updateSections()
+sub openHome(index as integer)
+    m.chooser.visible = false
+    h = m.homes[index]
+    h.node.visible = true
+    h.node.active = true
+    m.current = h.node
+    m.settings.Write("home", h.key)
+    m.settings.Flush()
 end sub
 
-sub updateSections()
-    for i = 0 to m.sectionNodes.Count() - 1
-        node = m.sectionNodes[i]
-        selected = i = m.section
-        node.line.visible = selected
-        if selected and m.onSections then
-            node.bg.color = "0x4A463FFF"
-        else
-            node.bg.color = "0x00000000"
-        end if
-        if selected then
-            node.label.color = "0xFFFFFFFF"
-        else
-            node.label.color = "0x8A857CFF"
-        end if
-    end for
-    for each item in m.sectionList
-        item.view.focused = not m.onSections
-    end for
-end sub
-
-sub updateSoundInfo()
-    m.top.findNode("soundInfo").text = "*: " + soundState()
-end sub
-
-sub onSelected()
-    m.grid.active = false
-    m.grid.visible = false
-    m.header.visible = false
-    m.game.visible = true
-    m.game.gameRef = m.grid.selected
-end sub
-
-sub closeGame()
-    m.game.gameRef = { id: "" }
-    m.game.visible = false
-    m.header.visible = true
-    m.grid.visible = true
-    m.grid.active = true
+sub showChooser()
+    if m.current <> invalid then
+        m.current.active = false
+        m.current.visible = false
+    end if
+    m.current = invalid
+    m.chooser.visible = true
+    updateCards()
 end sub
 
 ' Botão ✱ do controle: liga ou desliga o som dos lances
@@ -124,41 +108,39 @@ sub hideToast()
     m.toast.visible = false
 end sub
 
+function makeFont(uri as string, size as integer) as object
+    font = CreateObject("roSGNode", "Font")
+    font.uri = uri
+    font.size = size
+    return font
+end function
+
 function onKeyEvent(key as string, press as boolean) as boolean
     if not press then return false
     if key = "options" then
         toggleSound()
         return true
     end if
-    if m.game.visible then
+
+    if m.current <> invalid then
+        if m.current.callFunc("handleKey", key) then return true
+        ' Voltar na barra de seções: volta para a escolha do site
         if key = "back" then
-            closeGame()
+            showChooser()
             return true
         end if
-        return m.game.callFunc("handleKey", key)
+        return false
     end if
 
-    if m.onSections then
-        if key = "left" and m.section > 0 then
-            m.section = m.section - 1
-            showSection()
-        else if key = "right" and m.section < m.sectionList.Count() - 1 then
-            m.section = m.section + 1
-            showSection()
-        else if key = "down" or key = "OK" then
-            m.onSections = false
-            updateSections()
-        else if key = "back" then
-            return false
-        end if
-        return true
+    if key = "left" and m.choice > 0 then
+        m.choice = m.choice - 1
+    else if key = "right" and m.choice < m.homes.Count() - 1 then
+        m.choice = m.choice + 1
+    else if key = "OK" then
+        openHome(m.choice)
+    else
+        return key <> "back"
     end if
-
-    if m.sectionList[m.section].view.callFunc("handleKey", key) then return true
-    if key = "up" then
-        m.onSections = true
-        updateSections()
-        return true
-    end if
-    return false
+    updateCards()
+    return true
 end function

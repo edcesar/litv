@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Casa do lidraughts: ao vivo, problemas e estudos de damas. -->
+<component name="DraughtsHome" extends="Group">
+    <interface>
+        <field id="active" type="boolean" onChange="onActive" />
+        <function name="handleKey" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="Home.brs" />
+    <children>
+        <Group id="header">
+            <Label text="Lidraughts" translation="[75, 22]" color="0xFFFFFFFF">
+                <Font role="font" uri="font:BoldSystemFontFile" size="48" />
+            </Label>
+            <Group id="sections" translation="[380, 20]" />
+            <Label id="soundInfo" translation="[1545, 34]" width="300" horizAlign="right" color="0x6B665EFF">
+                <Font role="font" uri="font:SystemFontFile" size="28" />
+            </Label>
+        </Group>
+        <Group id="views">
+            <GridView id="grid" active="false" />
+            <PuzzleView id="puzzle" visible="false" />
+            <StudyView id="study" visible="false" />
+        </Group>
+        <GameView id="game" visible="false" />
+    </children>
+</component>

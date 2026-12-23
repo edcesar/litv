@@ -230,6 +230,7 @@ end function
 
 ' "23. 28x19" para as brancas, "23... 14x23" para as pretas
 function moveLabel(entry as object) as string
+    if entry.pending = true then return "Lance mais recente"
     number = ((entry.ply + 1) \ 2).ToStr()
     if entry.ply mod 2 = 1 then return number + ". " + entry.san
     return number + "... " + entry.san
@@ -237,12 +238,19 @@ end function
 
 ' Tira emojis e símbolos que a fonte da TV não tem (viram quadradinhos)
 function stripSymbols(text as string) as string
-    out = ""
-    for i = 0 to Len(text) - 1
-        c = text.Mid(i, 1)
+    ' Texto só com ASCII: nada a tirar
+    if m.nonAscii = invalid then m.nonAscii = CreateObject("roRegex", "[^\x00-\x7F]", "")
+    if not m.nonAscii.IsMatch(text) then return collapseSpaces(text)
+    kept = []
+    for each c in text.Split("")
         code = Asc(c)
-        if code < &h2190 or (code >= &h3000 and code < &hD800) or (code >= &hF900 and code < &hFE00) then out = out + c
+        if code < &h2190 or (code >= &h3000 and code < &hD800) or (code >= &hF900 and code < &hFE00) then kept.Push(c)
     end for
+    return collapseSpaces(kept.Join(""))
+end function
+
+function collapseSpaces(text as string) as string
+    out = text
     while out.Instr("  ") >= 0
         out = out.Replace("  ", " ")
     end while

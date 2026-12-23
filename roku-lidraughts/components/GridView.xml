@@ -12,6 +12,7 @@
         <function name="handleKey" />
     </interface>
     <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="GridDraughts.brs" />
     <script type="text/brightscript" uri="GridView.brs" />
     <children>
         <Label id="hint" translation="[1010, 34]" width="500" horizAlign="right" color="0x6B665EFF">

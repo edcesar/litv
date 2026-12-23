@@ -62,13 +62,13 @@ def render(w, h, cell, board_y, texts):
 
 def icon(w, h):
     k = w / 540
-    return render(w, h, 58 * k, 28 * k, [("Lidraughts TV", FONT_BOLD, round(54 * k), (255, 255, 255), h * 0.86)])
+    return render(w, h, 58 * k, 28 * k, [("Lidraughts & Lichess", FONT_BOLD, round(46 * k), (255, 255, 255), h * 0.86)])
 
 
 def splash(w, h):
     k = w / 1920
-    return render(w, h, 110 * k, 200 * k, [("Lidraughts TV", FONT_BOLD, round(100 * k), (255, 255, 255), h * 0.71),
-                                           ("Partidas ao vivo do lidraughts.org", FONT_REG, round(44 * k), (154, 149, 140), h * 0.80)])
+    return render(w, h, 110 * k, 200 * k, [("Lidraughts & Lichess", FONT_BOLD, round(100 * k), (255, 255, 255), h * 0.71),
+                                           ("Damas e xadrez ao vivo, problemas e estudos", FONT_REG, round(44 * k), (154, 149, 140), h * 0.80)])
 
 
 def board(n, size=680):  # a TV desenha a interface em 1280x720
@@ -83,6 +83,43 @@ def board(n, size=680):  # a TV desenha a interface em 1280x720
     return img
 
 
+CHESS_LIGHT = (240, 217, 181)  # tabuleiro marrom do lichess
+CHESS_DARK = (181, 136, 99)
+CHESS = OUT / "chess"
+
+
+def chess_board(size=680):
+    img = Image.new("RGB", (size, size), CHESS_LIGHT)
+    d = ImageDraw.Draw(img)
+    cell = size / 8
+    for row in range(8):
+        for col in range(8):
+            if (row + col) % 2:
+                d.rectangle([round(col * cell), round(row * cell), round((col + 1) * cell) - 1, round((row + 1) * cell) - 1], fill=CHESS_DARK)
+    return img
+
+
+def card_draughts(size=360):
+    img = Image.new("RGBA", (size * SS, size * SS), (0, 0, 0, 0))
+    mini_board(ImageDraw.Draw(img, "RGBA"), 0, 0, size * SS / 4)
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def card_chess(size=360):
+    cell = size // 4
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    layout = {(0, 1): "bk", (1, 2): "bn", (2, 0): "wq", (2, 3): "wb", (3, 1): "wk"}
+    for row in range(4):
+        for col in range(4):
+            d.rectangle([col * cell, row * cell, (col + 1) * cell - 1, (row + 1) * cell - 1],
+                        fill=CHESS_DARK if (row + col) % 2 else CHESS_LIGHT)
+            if (row, col) in layout:
+                p = Image.open(CHESS / f"{layout[(row, col)]}.png").resize((cell, cell), Image.LANCZOS)
+                img.alpha_composite(p, (col * cell, row * cell))
+    return img
+
+
 def shape(kind, size=128):
     """Formas brancas para colorir na TV (setas e círculos dos estudos, cursor dos problemas)."""
     img = Image.new("RGBA", (size * SS, size * SS), (0, 0, 0, 0))
@@ -93,6 +130,8 @@ def shape(kind, size=128):
     elif kind == "ring":
         w = s * 0.09
         d.ellipse([w / 2, w / 2, s - w / 2, s - w / 2], outline=(255, 255, 255, 255), width=round(w))
+    elif kind == "dot":  # destino possível de um lance
+        d.ellipse([s * 0.36, s * 0.36, s * 0.64, s * 0.64], fill=(255, 255, 255, 255))
     elif kind == "cursor":
         w = s * 0.1
         d.rectangle([w / 2, w / 2, s - w / 2, s - w / 2], outline=(255, 255, 255, 255), width=round(w))
@@ -100,7 +139,10 @@ def shape(kind, size=128):
 
 
 OUT.mkdir(exist_ok=True)
-for kind in ("arrow_head", "ring", "cursor"):
+chess_board().save(OUT / "chess_board.png")
+card_draughts().save(OUT / "card_draughts.png")
+card_chess().save(OUT / "card_chess.png")
+for kind in ("arrow_head", "ring", "cursor", "dot"):
     shape(kind).save(OUT / f"{kind}.png")
 for color in "wb":
     piece(color, False, 128).save(OUT / f"piece_{color}.png")

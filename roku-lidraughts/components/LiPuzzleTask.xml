@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Busca um problema do lichess e calcula a posição antes e depois do último lance do adversário. -->
+<component name="LiPuzzleTask" extends="Task">
+    <interface>
+        <!-- { url, tag } -->
+        <field id="request" type="assocarray" />
+        <!-- { ok, tag, puzzle, fen, prevFen, lastMove, players, streak } -->
+        <field id="response" type="assocarray" />
+    </interface>
+    <script type="text/brightscript" uri="chess.brs" />
+    <script type="text/brightscript" uri="lichess.brs" />
+    <script type="text/brightscript" uri="LiPuzzleTask.brs" />
+</component>

@@ -1,25 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Escolha entre lidraughts e lichess; som dos lances vale para os dois. -->
 <component name="MainScene" extends="Scene">
-    <script type="text/brightscript" uri="draughts.brs" />
     <script type="text/brightscript" uri="MainScene.brs" />
     <children>
         <Rectangle width="1920" height="1080" color="0x262421FF" />
 
-        <!-- Cabeçalho: título, seções e som -->
-        <Group id="header">
-            <Label text="Lidraughts" translation="[75, 22]" color="0xFFFFFFFF">
-                <Font role="font" uri="font:BoldSystemFontFile" size="48" />
+        <Group id="chooser">
+            <Label text="O que vamos ver hoje?" translation="[0, 170]" width="1920" horizAlign="center" color="0xFFFFFFFF">
+                <Font role="font" uri="font:BoldSystemFontFile" size="64" />
             </Label>
-            <Group id="sections" translation="[380, 20]" />
-            <Label id="soundInfo" translation="[1545, 34]" width="300" horizAlign="right" color="0x6B665EFF">
+            <Group id="cards" translation="[310, 330]" />
+            <Label text="Esquerda / direita: escolher  ·  OK: abrir  ·  Voltar (dentro): trocar de site" translation="[0, 930]" width="1920" horizAlign="center" color="0x6B665EFF">
                 <Font role="font" uri="font:SystemFontFile" size="28" />
             </Label>
         </Group>
 
-        <GridView id="grid" />
-        <PuzzleView id="puzzle" visible="false" />
-        <StudyView id="study" visible="false" />
-        <GameView id="game" visible="false" />
+        <DraughtsHome id="draughts" visible="false" />
+        <ChessHome id="chess" visible="false" />
 
         <!-- Aviso rápido ao ligar/desligar o som -->
         <Group id="toast" visible="false" translation="[660, 930]">

@@ -23,7 +23,11 @@ sub init()
     m.clockTimer.observeField("fire", "updateClocks")
     m.clockTimer.control = "start"
 
-    m.task = CreateObject("roSGNode", "GameTask")
+    ' Mesma tela para damas (GameView) e xadrez (LiGameView)
+    m.chess = m.top.subtype() = "LiGameView"
+    taskType = "GameTask"
+    if m.chess then taskType = "LiGameTask"
+    m.task = CreateObject("roSGNode", taskType)
     m.task.observeField("game", "onGame")
     m.task.observeField("error", "onError")
     m.task.control = "run"
@@ -36,7 +40,11 @@ sub onGameRef()
     m.heardPly = -1
     m.moveInfo.text = ""
     m.hint.text = ""
-    m.board.position = { fen: "W:W:B", size: 10 }
+    if m.chess then
+        m.board.position = { fen: "8/8/8/8/8/8/8/8 w - - 0 1" }
+    else
+        m.board.position = { fen: "W:W:B", size: 10 }
+    end if
     for each id in ["topName", "topRating", "topClock", "bottomName", "bottomRating", "bottomClock"]
         m.top.findNode(id).text = ""
     end for
@@ -81,8 +89,8 @@ sub onGame()
     m.top.findNode("bottomName").text = s[bottom].name
     m.top.findNode("bottomRating").text = playerLine(bottom, s[bottom].rating)
 
-    m.gameInfo.text = gameDescription(s)
-    m.status.text = statusText(s)
+    if s.description <> invalid then m.gameInfo.text = s.description else m.gameInfo.text = gameDescription(s)
+    if s.statusLabel <> invalid then m.status.text = s.statusLabel else m.status.text = statusText(s)
     updateClocks()
 end sub
 
@@ -162,7 +170,9 @@ sub showPosition(animate as boolean)
         fen = entry.fen
         lastMove = entry.uci
     end if
-    m.board.position = { fen: fen, size: s.size, flipped: s.orientation = "black", lastMove: lastMove, id: s.id, animate: animate }
+    check = ""
+    if m.viewIndex = invalid and s.check <> invalid then check = s.check
+    m.board.position = { fen: fen, size: s.size, flipped: s.orientation = "black", lastMove: lastMove, id: s.id, animate: animate, check: check }
     updateMoveInfo()
 end sub
 

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tela de foco do lichess: uma partida de xadrez em tela cheia (mesma lógica do GameView). -->
+<component name="LiGameView" extends="Group">
+    <interface>
+        <!-- { id, color }; id vazio para de acompanhar -->
+        <field id="gameRef" type="assocarray" onChange="onGameRef" />
+        <function name="handleKey" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="GameView.brs" />
+    <children>
+        <Rectangle translation="[52, 32]" width="1016" height="1016" color="0x3A3631FF" />
+        <ChessBoard id="board" translation="[60, 40]" boardSize="1000" />
+
+        <Label text="Lichess" translation="[1140, 50]" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="60" />
+        </Label>
+        <Label id="soundInfo" translation="[1460, 68]" width="400" horizAlign="right" color="0x6B665EFF">
+            <Font role="font" uri="font:SystemFontFile" size="28" />
+        </Label>
+        <SoundEffect id="moveSound" uri="pkg:/sounds/chess_move.wav" />
+        <SoundEffect id="captureSound" uri="pkg:/sounds/chess_capture.wav" />
+        <Label id="gameInfo" translation="[1140, 130]" width="720" color="0x9A958CFF">
+            <Font role="font" uri="font:SystemFontFile" size="32" />
+        </Label>
+
+        <!-- Jogador de cima -->
+        <Label id="topName" translation="[1140, 230]" width="720" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="44" />
+        </Label>
+        <Label id="topRating" translation="[1140, 290]" width="720" color="0x9A958CFF">
+            <Font role="font" uri="font:SystemFontFile" size="30" />
+        </Label>
+        <Rectangle id="topClockBg" translation="[1140, 345]" width="340" height="130" color="0x3A3631FF" />
+        <Label id="topClock" translation="[1140, 345]" width="340" height="130" horizAlign="center" vertAlign="center" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="90" />
+        </Label>
+
+        <!-- Situação da partida -->
+        <Label id="status" translation="[1140, 520]" width="720" wrap="true" color="0xF0C674FF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="38" />
+        </Label>
+
+        <!-- Jogador de baixo -->
+        <Rectangle id="bottomClockBg" translation="[1140, 640]" width="340" height="130" color="0x3A3631FF" />
+        <Label id="bottomClock" translation="[1140, 640]" width="340" height="130" horizAlign="center" vertAlign="center" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="90" />
+        </Label>
+        <Label id="bottomName" translation="[1140, 800]" width="720" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="44" />
+        </Label>
+        <Label id="bottomRating" translation="[1140, 860]" width="720" color="0x9A958CFF">
+            <Font role="font" uri="font:SystemFontFile" size="30" />
+        </Label>
+
+        <!-- Navegação no histórico de lances -->
+        <Label id="moveInfo" translation="[1140, 925]" width="720" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="32" />
+        </Label>
+        <Label id="hint" translation="[1140, 985]" width="760" color="0x6B665EFF">
+            <Font role="font" uri="font:SystemFontFile" size="24" />
+        </Label>
+    </children>
+</component>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tabuleiro de xadrez desenhado a partir de uma FEN. Usado na grade e nas telas de foco. -->
+<component name="ChessBoard" extends="Group">
+    <interface>
+        <field id="boardSize" type="float" value="220" />
+        <!-- { fen, flipped, lastMove (uci), id, animate, check (casa do rei em xeque, ex. "e8") } -->
+        <field id="position" type="assocarray" onChange="draw" />
+    </interface>
+    <script type="text/brightscript" uri="ChessBoard.brs" />
+    <children>
+        <Poster id="background" uri="pkg:/images/chess_board.png" />
+        <Group id="highlights" />
+        <Group id="pieces" />
+    </children>
+</component>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Temas de problemas do lichess (lichess.org/training/themes). -->
+<component name="LiThemesView" extends="Group">
+    <interface>
+        <field id="active" type="boolean" onChange="onActive" />
+        <field id="focused" type="boolean" onChange="updateFocus" />
+        <function name="handleKey" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="LiThemesView.brs" />
+    <children>
+        <Group id="list">
+            <Group id="tiles" translation="[75, 150]" />
+            <Label id="listHint" translation="[75, 1030]" width="1770" horizAlign="center" color="0x6B665EFF">
+                <Font role="font" uri="font:SystemFontFile" size="26" />
+            </Label>
+        </Group>
+        <LiPuzzleView id="puzzle" visible="false" mode="theme" />
+    </children>
+</component>

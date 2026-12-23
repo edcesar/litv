@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Problemas do lichess: aleatórios (training), por tema (themes) ou em sequência (streak). -->
+<component name="LiPuzzleView" extends="Group">
+    <interface>
+        <!-- "training", "streak" ou "theme" -->
+        <field id="mode" type="string" value="training" />
+        <!-- tema (angle da API) e nome exibido, no modo "theme" -->
+        <field id="angle" type="string" />
+        <field id="angleName" type="string" />
+        <!-- true quando a seção está na tela (carrega o primeiro problema) -->
+        <field id="active" type="boolean" onChange="onActive" />
+        <!-- true quando o foco está no conteúdo (mostra o cursor) -->
+        <field id="focused" type="boolean" onChange="updateFocus" />
+        <function name="handleKey" />
+        <function name="restart" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="chess.brs" />
+    <script type="text/brightscript" uri="lichess.brs" />
+    <script type="text/brightscript" uri="LiPuzzleView.brs" />
+    <children>
+        <Rectangle translation="[52, 142]" width="896" height="896" color="0x3A3631FF" />
+        <ChessBoard id="board" translation="[60, 150]" boardSize="880" />
+        <Group id="overlay" translation="[60, 150]">
+            <Rectangle id="selection" visible="false" color="0x14551E80" />
+            <Group id="dots" />
+            <Poster id="cursor" uri="pkg:/images/cursor.png" blendColor="0xF0C674FF" visible="false" />
+        </Group>
+
+        <Label id="title" translation="[1010, 150]" width="840" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="52" />
+        </Label>
+        <Label id="info" translation="[1010, 225]" width="840" color="0x9A958CFF">
+            <Font role="font" uri="font:SystemFontFile" size="30" />
+        </Label>
+        <Group id="side" translation="[1010, 300]" visible="false">
+            <Poster id="sidePiece" width="72" height="72" />
+            <Label id="sideText" translation="[90, 0]" width="750" height="72" vertAlign="center" color="0xFFFFFFFF">
+                <Font role="font" uri="font:BoldSystemFontFile" size="38" />
+            </Label>
+        </Group>
+        <Label id="message" translation="[1010, 420]" width="840" wrap="true" color="0xF0C674FF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="42" />
+        </Label>
+        <Label id="detail" translation="[1010, 560]" width="840" wrap="true" color="0x9A958CFF">
+            <Font role="font" uri="font:SystemFontFile" size="30" />
+        </Label>
+
+        <Group id="buttons" translation="[1010, 740]" />
+
+        <Label id="hint" translation="[1010, 960]" width="840" wrap="true" color="0x6B665EFF">
+            <Font role="font" uri="font:SystemFontFile" size="24" />
+        </Label>
+
+        <SoundEffect id="moveSound" uri="pkg:/sounds/chess_move.wav" />
+        <SoundEffect id="captureSound" uri="pkg:/sounds/chess_capture.wav" />
+    </children>
+</component>

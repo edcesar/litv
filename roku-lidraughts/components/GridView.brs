@@ -1,15 +1,5 @@
 sub init()
-    m.channels = [
-        { key: "best", label: "Destaques" },
-        { key: "bullet", label: "Bullet" },
-        { key: "blitz", label: "Blitz" },
-        { key: "rapid", label: "Rápidas" },
-        { key: "classical", label: "Clássicas" },
-        { key: "frisian", label: "Frísia" },
-        { key: "antidraughts", label: "Antidamas" },
-        { key: "brazilian", label: "Brasileira" },
-        { key: "russian", label: "Russa" }
-    ]
+    m.channels = gridChannels()
     m.columns = 5
     m.maxTiles = 15
     m.tabIndex = 0
@@ -25,7 +15,7 @@ sub init()
     buildTabs()
     buildTiles()
 
-    m.task = CreateObject("roSGNode", "GamesTask")
+    m.task = CreateObject("roSGNode", gridTaskType())
     m.task.observeField("games", "onGames")
     m.task.observeField("error", "onError")
     m.task.control = "run"
@@ -83,7 +73,7 @@ sub buildTiles()
         bg.height = 288
         bg.color = "0x302E2AFF"
 
-        board = group.createChild("MiniBoard")
+        board = group.createChild(gridBoardType())
         board.boardSize = 220
         board.translation = [55, 34]
 
@@ -193,7 +183,7 @@ sub render()
             top = otherColor(g.orientation)
             tile.topName.text = g[top]
             tile.bottomName.text = g[g.orientation]
-            tile.board.position = { fen: g.fen, size: g.size, flipped: g.orientation = "black", lastMove: g.lastMove, id: g.id, animate: true }
+            tile.board.position = gridBoardPosition(g)
             finished = g.finished = true
             tile.result.visible = finished
             if finished then

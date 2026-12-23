@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estudos do lichess: lista por autor, PGN do estudo e linha principal de um capítulo. -->
+<component name="LiStudyTask" extends="Task">
+    <interface>
+        <!-- { kind: "list" | "study" | "chapter", user, id, index, tag } -->
+        <field id="request" type="assocarray" />
+        <!-- { kind, tag, ok, data } -->
+        <field id="response" type="assocarray" />
+    </interface>
+    <script type="text/brightscript" uri="draughts.brs" />
+    <script type="text/brightscript" uri="chess.brs" />
+    <script type="text/brightscript" uri="LiStudyTask.brs" />
+</component>
