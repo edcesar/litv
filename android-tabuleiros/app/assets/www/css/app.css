@@ -1,0 +1,83 @@
+/* Tela de 1920x1080 (escalada em js/core.js), mesmas cores do app da Roku */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #262421; overflow: hidden; }
+body { font-family: Roboto, "Noto Sans", "Segoe UI", Arial, sans-serif; color: #e8e4dc; cursor: none; }
+#stage { position: absolute; width: 1920px; height: 1080px; transform-origin: 0 0; background: #262421; overflow: hidden; }
+.hidden { display: none !important; }
+.abs { position: absolute; }
+
+/* Escolha do site */
+.chooser h1 { position: absolute; top: 170px; width: 1920px; text-align: center; font-size: 64px; color: #fff; }
+.card { position: absolute; top: 330px; width: 600px; height: 520px; background: #302e2a; border: 8px solid transparent; }
+.card.focus { border-color: #f0c674; }
+.card img { position: absolute; left: 112px; top: 22px; width: 360px; height: 360px; }
+.card .name { position: absolute; top: 392px; width: 100%; text-align: center; font-size: 48px; font-weight: 700; color: #fff; }
+.card .text { position: absolute; top: 456px; width: 100%; text-align: center; font-size: 30px; color: #9a958c; }
+.chooser .hint { position: absolute; top: 930px; width: 1920px; text-align: center; font-size: 28px; color: #6b665e; }
+
+/* Cabeçalho com seções */
+.header .title { position: absolute; left: 75px; top: 18px; font-size: 48px; font-weight: 700; color: #fff; }
+.tabs { position: absolute; display: flex; gap: 10px; }
+.tab { height: 60px; line-height: 56px; padding: 0 22px; font-size: 32px; font-weight: 700; color: #8a857c; border-bottom: 4px solid transparent; white-space: nowrap; }
+.tab.small { font-size: 30px; height: 56px; line-height: 52px; }
+.tab.selected { color: #fff; border-bottom-color: #f0c674; }
+.tab.focus { background: #4a463f; }
+.tab.sound { color: #6b665e; font-weight: 400; font-size: 28px; border-bottom-color: transparent !important; }
+.tab.sound.focus { color: #fff; }
+
+/* Grade ao vivo */
+.tile { position: absolute; width: 330px; height: 288px; background: #302e2a; }
+.tile.focus { outline: 6px solid #f0c674; outline-offset: 0; }
+.tile .board { position: absolute; left: 55px; top: 34px; }
+.tile .line { position: absolute; height: 34px; line-height: 34px; font-size: 24px; color: #e8e4dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .clock { text-align: right; font-weight: 700; color: #9a958c; }
+.tile .clock.active { color: #f0c674; }
+.tile .result { position: absolute; left: 55px; top: 124px; width: 220px; height: 40px; line-height: 40px; text-align: center; background: rgba(26,25,23,0.88); color: #f0c674; font-weight: 700; font-size: 24px; }
+.tile.finished .board { opacity: 0.55; }
+.message { position: absolute; left: 75px; top: 520px; width: 1770px; text-align: center; font-size: 40px; color: #9a958c; }
+
+/* Tabuleiro */
+.board { position: relative; overflow: hidden; }
+.board-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.piece, .mark, .cursor, .selection, .dot { position: absolute; left: 0; top: 0; }
+.cursor { border: 8px solid #f0c674; }
+.selection { background: rgba(20,85,30,0.5); }
+.dot::after { content: ""; position: absolute; left: 36%; top: 36%; width: 28%; height: 28%; border-radius: 50%; background: rgba(20,85,30,0.6); }
+.shapes { position: absolute; left: 0; top: 0; }
+.frame { position: absolute; background: #3a3631; }
+
+/* Painel lateral (partida, problemas, estudos) */
+.panel { position: absolute; left: 1010px; width: 840px; }
+.big { font-size: 52px; font-weight: 700; color: #fff; }
+.sub { font-size: 30px; color: #9a958c; }
+.name { font-size: 44px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clockbox { width: 340px; height: 130px; line-height: 130px; text-align: center; font-size: 90px; font-weight: 700; color: #fff; background: #3a3631; }
+.clockbox.active { background: #7a9a3a; }
+.clockbox.low { background: #b0483a; }
+.status { font-size: 38px; font-weight: 700; color: #f0c674; }
+.moveinfo { font-size: 32px; font-weight: 700; color: #fff; }
+.moveinfo.history { color: #f0c674; }
+.hint { font-size: 24px; color: #6b665e; }
+.message-big { font-size: 42px; font-weight: 700; color: #f0c674; }
+.detail { font-size: 30px; color: #9a958c; }
+.side { display: flex; align-items: center; gap: 18px; font-size: 38px; font-weight: 700; color: #fff; }
+.side img { width: 72px; height: 72px; }
+.button { width: 420px; height: 80px; line-height: 80px; text-align: center; font-size: 32px; font-weight: 700; background: #3a3631; color: #e8e4dc; margin-bottom: 20px; }
+.button.focus { background: #f0c674; color: #262421; }
+.button.disabled { color: #6b665e; }
+.comment { font-size: 29px; line-height: 1.3; color: #e8e4dc; white-space: pre-wrap; overflow: hidden; }
+
+/* Listas (estudos, temas) */
+.row { position: absolute; left: 75px; width: 1770px; height: 100px; background: #302e2a; padding: 8px 24px; }
+.row.focus { background: #4a463f; }
+.row .t1 { font-size: 34px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .t2 { font-size: 26px; color: #9a958c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+.theme { position: absolute; width: 430px; height: 96px; background: #302e2a; padding: 10px 20px; }
+.theme.focus { background: #4a463f; }
+.theme .t1 { font-size: 30px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme .t2 { font-size: 24px; color: #9a958c; margin-top: 6px; }
+
+/* Aviso rápido */
+#toast { position: absolute; left: 660px; top: 930px; width: 600px; height: 90px; line-height: 90px; text-align: center; font-size: 38px; font-weight: 700; color: #fff; background: rgba(58,54,49,0.94); opacity: 0; transition: opacity 200ms; z-index: 10; }
+#toast.show { opacity: 1; }

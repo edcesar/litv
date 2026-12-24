@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Teste da ponte nativa</title>
+<style>
+  html,body{margin:0;background:#262421;color:#eee;font:24px/1.35 sans-serif}
+  h1{font-size:40px;margin:24px 40px 8px}
+  #info{margin:0 40px;color:#bbb}
+  #log{margin:16px 40px;white-space:pre-wrap;font-family:monospace;font-size:20px}
+  .ok{color:#7fd17f}.err{color:#ff8080}.key{color:#ffd36b}
+</style>
+</head>
+<body>
+<h1>Lidraughts &amp; Lichess — teste da ponte nativa</h1>
+<div id="info"></div>
+<div id="log"></div>
+<script>
+(function () {
+  var logEl = document.getElementById('log');
+  function log(msg, cls) {
+    console.log('[bridge-test] ' + msg);
+    var d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.textContent = msg;
+    logEl.appendChild(d);
+    while (logEl.childNodes.length > 40) logEl.removeChild(logEl.firstChild);
+  }
+  document.getElementById('info').textContent =
+    'viewport ' + window.innerWidth + 'x' + window.innerHeight + ' dpr=' + window.devicePixelRatio +
+    ' | window.Native: ' + (window.Native ? 'sim' : 'NAO') + ' | UA: ' + navigator.userAgent;
+  log('viewport ' + window.innerWidth + 'x' + window.innerHeight + ' dpr=' + window.devicePixelRatio);
+
+  // ---- callbacks globais exigidos pela ponte ----
+  var fetchCbs = {}, wsCbs = {};
+  window.nativeFetchDone = function (id, status, body) {
+    var cb = fetchCbs[id]; delete fetchCbs[id];
+    if (cb) cb(status, body);
+  };
+  window.nativeWs = function (id, type, data) {
+    var cb = wsCbs[id];
+    if (cb) cb(type, data);
+  };
+  window.onNativeKey = function (name) { log('onNativeKey: ' + name, 'key'); };
+  var backs = 0;
+  window.onNativeBack = function () {
+    backs++;
+    log('onNativeBack #' + backs + (backs >= 2 ? ' -> Native.exit()' : ' (aperte de novo para sair)'), 'key');
+    if (backs >= 2) Native.exit();
+  };
+  document.addEventListener('keydown', function (e) {
+    log('keydown: key=' + e.key + ' code=' + e.code + ' keyCode=' + e.keyCode, 'key');
+  });
+
+  function nfetch(url, headers) {
+    return new Promise(function (resolve) {
+      var id = 'f' + Math.random().toString(36).slice(2);
+      fetchCbs[id] = function (s, b) { resolve({ status: s, body: b }); };
+      Native.fetch(id, url, JSON.stringify(headers || {}));
+    });
+  }
+
+  // abre um socket, conta mensagens por `ms` milissegundos e fecha
+  function wsProbe(label, url, headers, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      var id = 'w' + Math.random().toString(36).slice(2);
+      var res = { label: label, opened: false, msgs: 0, first: '', closed: '', error: '' };
+      var pinger = null, done = false;
+      function finish() {
+        if (done) return; done = true;
+        clearInterval(pinger);
+        Native.wsClose(id);
+        setTimeout(function () { delete wsCbs[id]; resolve(res); }, 500);
+      }
+      wsCbs[id] = function (type, data) {
+        if (type === 'open') {
+          res.opened = true;
+          if (opts.send) Native.wsSend(id, opts.send);
+          if (opts.ping) pinger = setInterval(function () { Native.wsSend(id, opts.ping); }, 2000);
+        } else if (type === 'message') {
+          res.msgs++;
+          if (!res.first) res.first = data.slice(0, 120);
+          if (opts.stopAfterFirst) finish();
+        } else if (type === 'error') {
+          res.error = data;
+        } else if (type === 'close') {
+          res.closed = data;
+          if (!done) { done = true; clearInterval(pinger); delete wsCbs[id]; resolve(res); }
+        }
+      };
+      Native.wsOpen(id, url, JSON.stringify(headers || {}));
+      setTimeout(finish, opts.ms || 8000);
+    });
+  }
+  function report(r) {
+    var ok = r.opened && r.msgs > 0;
+    log('WS ' + r.label + ': ' + (ok ? 'OK' : 'FALHOU') + ' opened=' + r.opened + ' msgs=' + r.msgs +
+      (r.error ? ' error=' + r.error : '') + (r.closed ? ' close=' + r.closed : '') +
+      (r.first ? ' first=' + r.first : ''), ok ? 'ok' : 'err');
+  }
+  function sri() { return Math.random().toString(36).slice(2, 12); }
+
+  async function run() {
+    if (!window.Native) { log('window.Native ausente!', 'err'); return; }
+    log('Lidraughts & Lichess — carregando testes...');
+
+    var t0 = Date.now();
+    var r = await nfetch('https://lichess.org/api/tv/channels', {});
+    log('fetch t1 lichess tv/channels: status=' + r.status + ' len=' + r.body.length + ' (' + (Date.now() - t0) + ' ms)', r.status === 200 ? 'ok' : 'err');
+    var lichessGame = null;
+    try { var ch = JSON.parse(r.body); lichessGame = (ch.blitz || ch.bullet || ch.best || ch.rapid).gameId; } catch (e) { log('parse: ' + e, 'err'); }
+
+    var r2 = await nfetch('https://lichess.org/api/tv/blitz?nb=2', { Accept: 'application/x-ndjson' });
+    log('fetch lichess tv/blitz ndjson: status=' + r2.status + ' len=' + r2.body.length, r2.status === 200 ? 'ok' : 'err');
+
+    var r3 = await nfetch('https://lidraughts.org/tv', {});
+    log('fetch lidraughts /tv: status=' + r3.status + ' len=' + r3.body.length, r3.status === 200 ? 'ok' : 'err');
+    var m = /"socket":"([^"]+)"/.exec(r3.body);
+    var draughtsPath = m ? m[1] : null;
+
+    var r4 = await nfetch('https://invalid.invalid/', {});
+    log('fetch host invalido: status=' + r4.status + ' body=' + r4.body.slice(0, 80), r4.status === 0 ? 'ok' : 'err');
+
+    report(await wsProbe('echo wss', 'wss://echo.websocket.org', {}, { send: 'ola-tabuleiros', ms: 6000 }));
+
+    if (lichessGame) {
+      var lu = 'wss://socket.lichess.org/watch/' + lichessGame + '/white/v6?sri=' + sri();
+      report(await wsProbe('lichess sem Origin ' + lichessGame, lu, {}, { ping: 'null', ms: 8000 }));
+      lu = 'wss://socket.lichess.org/watch/' + lichessGame + '/white/v6?sri=' + sri();
+      report(await wsProbe('lichess Origin ' + lichessGame, lu, { Origin: 'https://lichess.org' }, { ping: 'null', ms: 8000 }));
+    }
+    if (draughtsPath) {
+      var du = 'wss://socket.lidraughts.org' + draughtsPath + '?sri=' + sri();
+      report(await wsProbe('lidraughts sem Origin ' + draughtsPath, du, {}, { ping: 'null', ms: 8000 }));
+      du = 'wss://socket.lidraughts.org' + draughtsPath + '?sri=' + sri();
+      report(await wsProbe('lidraughts Origin ' + draughtsPath, du, { Origin: 'https://lidraughts.org' }, { ping: 'null', ms: 8000 }));
+    }
+    log('TESTES CONCLUIDOS — use o controle (setas/OK/menu/play/back)');
+  }
+  run().catch(function (e) { log('erro: ' + e, 'err'); });
+})();
+</script>
+</body>
+</html>
