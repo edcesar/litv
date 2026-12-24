@@ -15,8 +15,8 @@ if [ "${1:-}" != "" ]; then
   fi
   ARGS=(-s "$DEV")
 fi
-[ -f out/tabuleiros.apk ] || ./build.sh
-"$ADB" "${ARGS[@]}" install -r out/tabuleiros.apk
+[ -f out/litv.apk ] || ./build.sh
+"$ADB" "${ARGS[@]}" install -r out/litv.apk
 "$ADB" "${ARGS[@]}" shell am force-stop br.tv.tabuleiros || true
 if [ "${2:-}" != "" ]; then
   "$ADB" "${ARGS[@]}" shell am start -n br.tv.tabuleiros/.MainActivity --es url "$2"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build sem Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner
-# Saida: out/tabuleiros.apk
+# Saida: out/litv.apk
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -59,8 +59,8 @@ if [ ! -f "$KS" ]; then
     -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
 fi
 "$BTD/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
-  --ks-key-alias androiddebugkey --out "$OUT/tabuleiros.apk" "$OUT/aligned.apk"
-rm -f "$OUT/unsigned.apk" "$OUT/aligned.apk" "$OUT/tabuleiros.apk.idsig"
+  --ks-key-alias androiddebugkey --out "$OUT/litv.apk" "$OUT/aligned.apk"
+rm -f "$OUT/unsigned.apk" "$OUT/aligned.apk" "$OUT/litv.apk.idsig"
 
-APK="$(pwd)/$OUT/tabuleiros.apk"
+APK="$(pwd)/$OUT/litv.apk"
 echo "APK: $APK ($(du -h "$APK" | cut -f1), $(stat -c %s "$APK") bytes)"
