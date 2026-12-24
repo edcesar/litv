@@ -1,6 +1,7 @@
-' Acompanha uma partida do lichess pela exportação em JSON (/game/export/<id>).
-' lastFen/lastMove trazem a posição atual; a lista de lances (SAN) vem um lance
-' atrás, então o último é completado com o lastMove.
+' Acompanha uma partida do lichess. A fonte mais rápida é a lista do canal da
+' Lichess TV de onde a partida foi aberta (/api/tv/<canal>, ~1 s atrás do site,
+' com todos os lances). A exportação (/game/export/<id>) fica em cache por ~10 s,
+' então só é usada quando a partida sai da lista (por exemplo, quando termina).
 
 sub init()
     m.top.functionName = "watchGame"
@@ -15,7 +16,6 @@ sub watchGame()
     transfer.SetCertificatesFile("common:/certs/ca-bundle.crt")
     transfer.InitClientCertificates()
     transfer.EnableEncodings(true)
-    transfer.AddHeader("Accept", "application/json")
     transfer.SetMessagePort(port)
 
     ' Histórico já calculado (só os lances novos são aplicados a cada consulta)
@@ -23,6 +23,8 @@ sub watchGame()
     m.cacheSans = 0
     m.cacheSteps = []
     m.cachePos = invalid
+    m.listRef = ""
+    m.listMisses = 0
 
     while true
         ref = m.top.gameRef
@@ -49,21 +51,34 @@ sub watchGame()
         else if failed then
             wait(3000, wake)
         else
-            wait(400, wake)
+            wait(150, wake)
         end if
     end while
 end sub
 
 function fetchGame(transfer as object, port as object, ref as object) as dynamic
-    transfer.SetUrl("https://lichess.org/game/export/" + ref.id + "?moves=true&clocks=true&lastFen=true&opening=true")
-    if not transfer.AsyncGetToString() then return invalid
-    msg = wait(10000, port)
-    if type(msg) <> "roUrlEvent" then
-        transfer.AsyncCancel()
-        return invalid
+    if m.listRef <> ref.id then
+        m.listRef = ref.id
+        m.listMisses = 0
     end if
-    if msg.GetResponseCode() <> 200 then return invalid
-    d = ParseJson(msg.GetString())
+
+    ' Lista do canal; depois de duas consultas sem a partida, usa a exportação
+    d = invalid
+    if ref.channel <> invalid and ref.channel <> "" and m.listMisses < 2 then
+        text = fetchText(transfer, port, "https://lichess.org/api/tv/" + ref.channel + "?nb=30&moves=true&lastFen=true&clocks=true&opening=true", "application/x-ndjson")
+        if text <> invalid then
+            q = Chr(34)
+            key = q + "id" + q + ":" + q + ref.id + q
+            for each line in text.Split(Chr(10))
+                if line.Instr(key) >= 0 then d = ParseJson(line)
+            end for
+            if d = invalid then m.listMisses = m.listMisses + 1 else m.listMisses = 0
+        end if
+    end if
+    if d = invalid then
+        text = fetchText(transfer, port, "https://lichess.org/game/export/" + ref.id + "?moves=true&clocks=true&lastFen=true&opening=true", "application/json")
+        if text <> invalid then d = ParseJson(text)
+    end if
     if d = invalid or d.id = invalid then return invalid
 
     status = "started"
@@ -159,6 +174,19 @@ function fetchGame(transfer as object, port as object, ref as object) as dynamic
     state.description = liDescription(d)
     state.statusLabel = liStatus(state)
     return state
+end function
+
+function fetchText(transfer as object, port as object, url as string, accept as string) as dynamic
+    transfer.SetHeaders({ Accept: accept })
+    transfer.SetUrl(url)
+    if not transfer.AsyncGetToString() then return invalid
+    msg = wait(10000, port)
+    if type(msg) <> "roUrlEvent" then
+        transfer.AsyncCancel()
+        return invalid
+    end if
+    if msg.GetResponseCode() <> 200 then return invalid
+    return msg.GetString()
 end function
 
 function boardPart(fen as string) as string

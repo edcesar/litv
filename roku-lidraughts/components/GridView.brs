@@ -301,7 +301,7 @@ function handleKey(key as dynamic) as dynamic
         m.focusIndex = m.focusIndex + m.columns
     else if key = "OK" and m.focusIndex < count then
         g = m.games[m.focusIndex]
-        m.top.selected = { id: g.id, color: g.orientation }
+        m.top.selected = { id: g.id, color: g.orientation, channel: m.top.channel }
     else if key = "back" then
         return false
     end if

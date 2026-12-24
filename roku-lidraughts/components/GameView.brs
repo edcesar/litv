@@ -8,8 +8,14 @@ sub init()
     m.moveInfo = m.top.findNode("moveInfo")
     m.hint = m.top.findNode("hint")
     m.clockStamp = CreateObject("roTimespan")
-    ' Último lance já ouvido; -1 = partida acabou de abrir (sem som)
-    m.heardPly = -1
+    ' Índice em steps do lance mostrado ao vivo. Quando chegam vários lances de
+    ' uma vez, eles são mostrados um a um (replayTimer) até alcançar o último.
+    m.liveIndex = invalid
+    m.replayTimer = CreateObject("roSGNode", "Timer")
+    m.replayTimer.duration = 0.3
+    m.replayTimer.repeat = true
+    m.replayTimer.observeField("fire", "replayStep")
+    m.top.appendChild(m.replayTimer)
     m.moveSound = m.top.findNode("moveSound")
     m.captureSound = m.top.findNode("captureSound")
     m.soundInfo = m.top.findNode("soundInfo")
@@ -37,7 +43,8 @@ sub onGameRef()
     ref = m.top.gameRef
     m.state = invalid
     m.viewIndex = invalid
-    m.heardPly = -1
+    m.liveIndex = invalid
+    m.replayTimer.control = "stop"
     m.moveInfo.text = ""
     m.hint.text = ""
     if m.chess then
@@ -67,18 +74,24 @@ sub onGame()
     m.state = s
     m.clockStamp.Mark()
 
-    ' Som do lance novo (não toca ao abrir a partida)
-    if s.steps <> invalid and s.steps.Count() > 0 then
-        newest = s.steps[s.steps.Count() - 1]
-        if m.heardPly >= 0 and newest.ply > m.heardPly then playMoveSound(newest)
-        m.heardPly = newest.ply
-    end if
-
-    ' Vendo o histórico: o tabuleiro fica no lance escolhido, só o contador muda
-    if m.viewIndex = invalid then
-        showPosition(true)
-    else
+    last = lastIndex()
+    if m.liveIndex = invalid or m.liveIndex > last then
+        ' Partida acabou de abrir: vai direto para a posição atual, sem som
+        m.liveIndex = last
+        if m.viewIndex = invalid then showPosition(false)
+    else if m.viewIndex <> invalid then
+        ' Vendo o histórico: o tabuleiro fica no lance escolhido, só o contador muda
+        m.liveIndex = last
         updateMoveInfo()
+    else if last > m.liveIndex then
+        ' Lances novos: um de cada vez. Se ficou muito para trás, pula para perto do fim
+        if last - m.liveIndex > 6 then m.liveIndex = last - 3
+        if m.replayTimer.control <> "start" then
+            replayStep()
+            if m.liveIndex < last then m.replayTimer.control = "start"
+        end if
+    else
+        showPosition(false)
     end if
 
     ' Jogador de baixo é o lado da orientação do tabuleiro
@@ -92,6 +105,25 @@ sub onGame()
     if s.description <> invalid then m.gameInfo.text = s.description else m.gameInfo.text = gameDescription(s)
     if s.statusLabel <> invalid then m.status.text = s.statusLabel else m.status.text = statusText(s)
     updateClocks()
+end sub
+
+function lastIndex() as integer
+    s = m.state
+    if s = invalid or s.steps = invalid or s.steps.Count() = 0 then return 0
+    return s.steps.Count() - 1
+end function
+
+' Mostra o próximo lance que ainda não apareceu na tela
+sub replayStep()
+    last = lastIndex()
+    if m.viewIndex <> invalid or m.liveIndex >= last then
+        m.replayTimer.control = "stop"
+        return
+    end if
+    m.liveIndex = m.liveIndex + 1
+    showPosition(true)
+    playMoveSound(m.state.steps[m.liveIndex])
+    if m.liveIndex >= last then m.replayTimer.control = "stop"
 end sub
 
 sub updateClocks()
@@ -143,7 +175,10 @@ function handleKey(key as dynamic) as dynamic
         if m.viewIndex <> invalid then
             m.viewIndex = current + 1
             playMoveSound(s.steps[m.viewIndex])
-            if m.viewIndex >= last then m.viewIndex = invalid
+            if m.viewIndex >= last then
+                m.viewIndex = invalid
+                m.liveIndex = last
+            end if
             showPosition(true)
         end if
     else if key = "up" then
@@ -152,6 +187,7 @@ function handleKey(key as dynamic) as dynamic
     else if key = "down" or key = "OK" then
         if m.viewIndex <> invalid then
             m.viewIndex = invalid
+            m.liveIndex = last
             showPosition(false)
         end if
     else
@@ -165,13 +201,16 @@ sub showPosition(animate as boolean)
     s = m.state
     fen = s.fen
     lastMove = s.lastMove
-    if m.viewIndex <> invalid then
-        entry = s.steps[m.viewIndex]
+    index = m.viewIndex
+    ' Ao vivo, mas ainda mostrando os lances que chegaram juntos
+    if index = invalid and m.liveIndex <> invalid and m.liveIndex < lastIndex() then index = m.liveIndex
+    if index <> invalid then
+        entry = s.steps[index]
         fen = entry.fen
         lastMove = entry.uci
     end if
     check = ""
-    if m.viewIndex = invalid and s.check <> invalid then check = s.check
+    if index = invalid and s.check <> invalid then check = s.check
     m.board.position = { fen: fen, size: s.size, flipped: s.orientation = "black", lastMove: lastMove, id: s.id, animate: animate, check: check }
     updateMoveInfo()
 end sub
@@ -189,10 +228,12 @@ sub updateMoveInfo()
 
     if m.viewIndex = invalid then
         m.moveInfo.color = "0xFFFFFFFF"
+        shown = last
+        if m.liveIndex <> invalid and m.liveIndex < last then shown = m.liveIndex
         if total = 0 then
             m.moveInfo.text = "Nenhum lance ainda"
         else
-            m.moveInfo.text = moveLabel(steps[last]) + "   ·   último lance"
+            m.moveInfo.text = moveLabel(steps[shown]) + "   ·   último lance"
         end if
         m.hint.text = "Esquerda: lances anteriores  ·  Cima: início  ·  Voltar: grade"
     else
